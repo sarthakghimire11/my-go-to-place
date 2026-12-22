@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-ink font-body text-cream antialiased; }
+  h1, h2, h3 { @apply font-display; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-gold; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-gold { @apply btn bg-gold text-ink hover:bg-gold-light; }
+  .btn-maroon { @apply btn bg-maroon text-cream hover:bg-maroon-light; }
+  .btn-ghost { @apply btn border border-gold/40 text-cream hover:border-gold hover:bg-gold/10; }
+  .card { @apply rounded-2xl border border-gold/15 bg-ink-800; }
+  .input { @apply w-full rounded-xl border border-gold/20 bg-ink px-4 py-2.5 text-sm text-cream placeholder:text-cream/30 focus:border-gold focus:outline-none; }
+  .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-widest text-gold/80; }
+  .chip { @apply rounded-full border border-gold/25 px-4 py-1.5 text-sm text-cream/70 transition hover:border-gold; }
+  .chip-active { @apply chip border-gold bg-maroon text-cream; }
+}
+
+/* Hero steam and floating garnish */
+.steam { animation: steam 4s ease-in-out infinite; opacity: 0; }
+@keyframes steam { 0% { transform: translateY(14px); opacity: 0; } 40% { opacity: 0.55; } 100% { transform: translateY(-34px); opacity: 0; } }
+.float { animation: float 7s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .steam { opacity: 0.35; }
+}
