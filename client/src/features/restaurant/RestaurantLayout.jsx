@@ -15,7 +15,7 @@ export default function RestaurantLayout() {
 
   return (
     <>
-      <Link to="/" className="text-sm text-gold">← Back to feed</Link>
+      <Link to="/feed" className="text-sm text-gold">← Back to feed</Link>
       <header className="mt-4 flex flex-col items-center gap-5 rounded-3xl border border-gold/20 bg-gradient-to-r from-maroon-dark to-ink-800 p-6 text-center sm:flex-row sm:text-left">
         <img src={restaurant.logo?.url} alt={`${restaurant.name} logo`} className="h-28 w-28 rounded-full border-2 border-gold object-cover" />
         <div>

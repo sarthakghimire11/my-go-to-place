@@ -8,7 +8,7 @@ import { EmptyState } from '../../components/ui/States.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { usePaginated } from '../../hooks/usePaginated.js';
-import Hero from './Hero.jsx';
+import Hero from '../landing/sections/Hero.jsx';
 
 export default function FeedPage() {
   const { user } = useAuth();

@@ -4,7 +4,6 @@ export const toProfile = (r) => ({
   name: r.name,
   phone: r.phone,
   logo: r.logo,
-  coverImage: r.coverImage,
   bio: r.bio,
   story: r.story,
   address: r.address,

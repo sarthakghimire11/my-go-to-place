@@ -17,4 +17,6 @@ export const LIMITS = Object.freeze({
   loginLockMinutes: 15,
   uploadBytes: 5 * 1024 * 1024,
   bookingWindowDays: 30,
+  occupancyMaxHours: 4, // a forgotten "occupied" table frees itself
+  emailAttempts: 3,
 });

@@ -1,9 +1,6 @@
-import { deliver } from './transport.js';
-import { alreadyRegisteredEmail, otpEmail } from './templates.js';
+import { sendWithRetry } from './sendWithRetry.js';
+import { alreadyRegisteredEmail } from './templates/alreadyRegistered.js';
+import { otpEmail } from './templates/otpEmail.js';
 
-/** Fire-and-forget keeps the API fast and hides whether an email was really sent. */
-const send = (to, content) =>
-  deliver({ to, ...content }).catch((error) => console.error('Email failed:', error.message));
-
-export const sendOtpEmail = (to, code, purpose) => send(to, otpEmail(code, purpose));
-export const sendAlreadyRegisteredEmail = (to) => send(to, alreadyRegisteredEmail());
+export const sendOtpEmail = (to, code, purpose) => sendWithRetry({ to, ...otpEmail(code, purpose) });
+export const sendAlreadyRegisteredEmail = (to) => sendWithRetry({ to, ...alreadyRegisteredEmail() });

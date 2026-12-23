@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 
-export default function Field({ label, hint, type = 'text', as: Tag = 'input', children, ...props }) {
+export default function Field({ label, hint, type = 'text', as: Tag = 'input', error, children, ...props }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
@@ -8,7 +8,7 @@ export default function Field({ label, hint, type = 'text', as: Tag = 'input', c
     <div>
       <label htmlFor={id} className="label">{label}</label>
       <div className="relative">
-        <Tag id={id} className="input" {...(Tag === 'input' && { type: isPassword && visible ? 'text' : type })} {...props}>
+        <Tag id={id} className={error ? 'input border-red-400' : 'input'} aria-invalid={Boolean(error)} {...(Tag === 'input' && { type: isPassword && visible ? 'text' : type })} {...props}>
           {children}
         </Tag>
         {isPassword && (
@@ -18,7 +18,8 @@ export default function Field({ label, hint, type = 'text', as: Tag = 'input', c
           </button>
         )}
       </div>
-      {hint && <p className="mt-1 text-xs text-cream/45">{hint}</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-red-300">{error}</p>}
+      {hint && !error && <p className="mt-1 text-xs text-cream/45">{hint}</p>}
     </div>
   );
 }

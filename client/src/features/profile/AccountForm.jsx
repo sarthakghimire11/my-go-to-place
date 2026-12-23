@@ -2,7 +2,7 @@ import { restaurantsApi } from '../../api/restaurants.api.js';
 import Field from '../../components/ui/Field.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { useForm } from '../auth/useForm.js';
+import { useSubmit as useForm } from '../auth/hooks/useSubmit.js';
 
 export default function AccountForm() {
   const { user, setUser } = useAuth();

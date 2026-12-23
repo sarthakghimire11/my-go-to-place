@@ -2,10 +2,10 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Logo from '../ui/Logo.jsx';
 import NavIcon from './NavIcon.jsx';
-import { NAV_ITEMS } from './navItems.js';
-
+import { navItemsFor } from './navItems.js';
 export default function AppShell() {
   const { user, signOut } = useAuth();
+  const NAV_ITEMS = navItemsFor(user?.role);
   const navigate = useNavigate();
 
   async function leave() {
@@ -61,7 +61,7 @@ export default function AppShell() {
       {user && (
         <nav aria-label="Mobile main navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/20 bg-[#100b0c]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl md:hidden">
           <ul className="flex justify-around">
-            {NAV_ITEMS.map((item) => <li key={item.to} className="flex-1"><NavLink to={item.to} end={item.to === '/'} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] transition ${isActive ? 'text-gold' : 'text-cream/55'}`}><NavIcon path={item.icon} /><span>{item.short}</span></NavLink></li>)}
+            {navItemsFor(user?.role).map((item) => <li key={item.to} className="flex-1"><NavLink to={item.to} end={item.to === '/'} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] transition ${isActive ? 'text-gold' : 'text-cream/55'}`}><NavIcon path={item.icon} /><span>{item.short}</span></NavLink></li>)}
           </ul>
         </nav>
       )}

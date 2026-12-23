@@ -9,11 +9,14 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "start:safe": "node scripts/supervise.js",
+    "email:banner": "node scripts/make-email-banner.js",
     "seed": "node scripts/seed.js",
     "init-env": "node scripts/init-env.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "dependencies": {
+    "@socket.io/redis-adapter": "^8.3.0",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.12.0",
     "compression": "^1.8.2",
@@ -28,10 +31,14 @@
     "mongoose": "^9.13.6",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.10",
+    "rate-limit-redis": "^4.3.1",
+    "redis": "^4.7.1",
     "sharp": "^0.35.6",
+    "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2"
   }
 }

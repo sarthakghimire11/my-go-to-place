@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { addRetry } from './retry.js';
 
 /** The access token lives in memory only, never in localStorage. */
 let accessToken = null;
@@ -6,6 +7,7 @@ let onSessionLost = () => {};
 let refreshing = null;
 
 export const setAccessToken = (token) => { accessToken = token; };
+export const getAccessToken = () => accessToken;
 export const setSessionLostHandler = (handler) => { onSessionLost = handler; };
 
 export const api = axios.create({ baseURL: '/api', withCredentials: true, timeout: 20_000 });
@@ -21,6 +23,8 @@ export function refreshSession() {
     .finally(() => { refreshing = null; });
   return refreshing;
 }
+
+addRetry(api);
 
 api.interceptors.request.use((config) => {
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;

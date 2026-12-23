@@ -3,6 +3,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
+import ErrorBoundary from './components/feedback/ErrorBoundary.jsx';
+import OfflineBanner from './components/feedback/OfflineBanner.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import '@fontsource/cormorant-garamond/500.css';
@@ -20,7 +22,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <ToastProvider>
           <AuthProvider>
-            <App />
+            <OfflineBanner />
+            <ErrorBoundary><App /></ErrorBoundary>
           </AuthProvider>
         </ToastProvider>
       </BrowserRouter>

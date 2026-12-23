@@ -1,7 +1,5 @@
-import { DiningTable } from '../../models/DiningTable.js';
 import { MenuItem } from '../../models/MenuItem.js';
 import { Post } from '../../models/Post.js';
-import { Reservation } from '../../models/Reservation.js';
 import { Restaurant } from '../../models/Restaurant.js';
 import { notFound } from '../../utils/AppError.js';
 import { escapeRegex, paginate, toPage } from '../../utils/pagination.js';
@@ -35,7 +33,6 @@ export async function listPosts(restaurantId, query) {
 export const listMenu = (restaurantId) =>
   MenuItem.find({ restaurant: restaurantId }).sort({ category: 1, name: 1 }).lean();
 
-/** Signature dishes across every restaurant ("Unique menus"). */
 export async function listSignatureDishes(query) {
   const { skip, limit, page } = paginate(query);
   const rows = await MenuItem.find({ isSignature: true, isAvailable: true })
@@ -45,16 +42,4 @@ export async function listSignatureDishes(query) {
     .limit(limit + 1)
     .lean();
   return toPage(rows, { page, limit });
-}
-
-/** Tables plus whether each one is taken at the requested date and hour. */
-export async function tableAvailability(restaurantId, { date, hour }) {
-  const [tables, held] = await Promise.all([
-    DiningTable.find({ restaurant: restaurantId }).sort({ area: 1, label: 1 }).lean(),
-    date && hour !== undefined
-      ? Reservation.find({ restaurant: restaurantId, date, hour, active: true }, 'table').lean()
-      : [],
-  ]);
-  const taken = new Set(held.map((r) => String(r.table)));
-  return tables.map((t) => ({ ...t, isBooked: taken.has(String(t._id)) }));
 }

@@ -9,7 +9,6 @@ const restaurantSchema = new mongoose.Schema(
     managerLastName: String,
     phone: String,
     logo: imageSchema,
-    coverImage: imageSchema, // copy of the newest post, so the feed needs one query
     bio: { type: String, default: '' },
     story: { type: String, default: '' },
     address: { type: String, default: '' },

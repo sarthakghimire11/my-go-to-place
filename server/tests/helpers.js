@@ -13,6 +13,7 @@ export const app = createApp();
 export const request = () => supertest(app);
 export const agent = () => supertest.agent(app);
 export const PASSWORD = 'Str0ngPass';
+export const { passwordKey } = await import('../src/utils/passwordKey.js');
 
 const uri = process.env.MONGO_URI_TEST || 'mongodb://127.0.0.1:27017/my_go_to_place_test';
 
@@ -40,7 +41,7 @@ export async function verifiedToken(email) {
 export async function newCustomer(email) {
   const res = await request().post('/api/auth/register/customer').send({
     verificationToken: await verifiedToken(email),
-    firstName: 'Asha', lastName: 'Rai', password: PASSWORD, confirmPassword: PASSWORD,
+    firstName: 'Asha', lastName: 'Rai', password: passwordKey(email, PASSWORD),
   }).expect(201);
   return { token: res.body.accessToken, user: res.body.user };
 }
@@ -51,7 +52,7 @@ export async function newRestaurant(email, restaurantName = 'Himalayan Hearth') 
     .field('restaurantName', restaurantName)
     .field('managerFirstName', 'Bikash').field('managerLastName', 'Thapa')
     .field('phone', '9800000000')
-    .field('password', PASSWORD).field('confirmPassword', PASSWORD)
+    .field('password', passwordKey(email, PASSWORD))
     .attach('logo', await png(), 'logo.png')
     .expect(201);
   return { token: res.body.accessToken, user: res.body.user };

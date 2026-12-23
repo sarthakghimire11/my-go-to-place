@@ -9,13 +9,20 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setLoading] = useState(true);
 
-  // On page load, the httpOnly cookie restores the session.
+  // On page load the httpOnly cookie restores the session. If the server is only
+  // unreachable, keep trying instead of treating the person as logged out.
   useEffect(() => {
+    let timer;
     setSessionLostHandler(() => setUser(null));
-    refreshSession()
-      .then((data) => setUser(data.user))
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+    const restore = (attempt) => refreshSession()
+      .then((data) => { setUser(data.user); setLoading(false); })
+      .catch((error) => {
+        const unreachable = !error.response || error.response.status >= 500;
+        if (unreachable && attempt < 4) timer = setTimeout(() => restore(attempt + 1), 1000 * 2 ** attempt);
+        else setLoading(false);
+      });
+    restore(0);
+    return () => clearTimeout(timer);
   }, []);
 
   const signIn = useCallback(({ accessToken, user: next }) => {
@@ -23,8 +30,8 @@ export function AuthProvider({ children }) {
     setUser(next);
   }, []);
 
-  const signOut = useCallback(async () => {
-    await authApi.logout().catch(() => {});
+  const signOut = useCallback(async ({ everywhere = false } = {}) => {
+    await (everywhere ? authApi.logoutEverywhere() : authApi.logout()).catch(() => {});
     setAccessToken(null);
     setUser(null);
   }, []);

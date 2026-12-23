@@ -7,6 +7,7 @@ import { Post } from '../src/models/Post.js';
 import { Restaurant } from '../src/models/Restaurant.js';
 import { User } from '../src/models/User.js';
 import { saveImage } from '../src/services/storage/index.js';
+import { passwordKey } from '../src/utils/passwordKey.js';
 import { dishArt } from './art.js';
 import { dishes, restaurants, SEED_PASSWORD } from './seedData.js';
 
@@ -18,7 +19,7 @@ const TABLES = [
 const HEIGHTS = [1000, 800, 1200, 900, 700];
 
 async function createUser(role, email, firstName, lastName) {
-  return User.create({ role, email, firstName, lastName, password: SEED_PASSWORD, phone: '9800000000' });
+  return User.create({ role, email, firstName, lastName, password: passwordKey(email, SEED_PASSWORD), phone: '9800000000' });
 }
 
 if (env.isProd) {
@@ -29,7 +30,12 @@ if (env.isProd) {
 const connection = await connectDb(env.mongoUri);
 
 if (await User.exists({ email: 'customer.demo@gmail.com' })) {
-  console.log('Demo data already exists. Nothing to do.');
+  // Bring demo logins up to date if the password format has changed.
+  for (const user of await User.find({ email: /(^customer|^restaurant\d+)\.demo@gmail\.com$/ })) {
+    user.password = passwordKey(user.email, SEED_PASSWORD);
+    await user.save();
+  }
+  console.log('Demo data already exists. Demo passwords were refreshed.');
 } else {
   await createUser(ROLES.CUSTOMER, 'customer.demo@gmail.com', 'Demo', 'Customer');
 
@@ -50,9 +56,7 @@ if (await User.exists({ email: 'customer.demo@gmail.com' })) {
       const art = await dishArt(index * 7 + n + 1, 800, HEIGHTS[(index + n) % HEIGHTS.length]);
       const image = await saveImage(art);
       await Post.create({ restaurant: restaurant._id, image, caption: dishes[n].name, createdAt: new Date(Date.now() - (6 - n) * 3_600_000) });
-      restaurant.coverImage = image;
     }
-    await restaurant.save();
 
     for (const [n, dish] of dishes.entries()) {
       const image = await saveImage(await dishArt(index + n * 3, 600, 600), { maxWidth: 600 });

@@ -7,6 +7,7 @@ const diningTableSchema = new mongoose.Schema(
     label: { type: String, required: true, trim: true },
     seats: { type: Number, required: true, min: 1, max: 20 },
     area: { type: String, enum: TABLE_AREAS, required: true },
+    occupiedSince: { type: Date, default: null }, // walk-ins marked by staff
     shape: { type: String, enum: TABLE_SHAPES, default: 'square' },
   },
   { timestamps: true },

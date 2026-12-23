@@ -14,6 +14,7 @@ export const ownerApi = {
   deleteDish: (id) => data(api.delete(`/owner/menu/${id}`)),
   tables: () => data(api.get('/owner/tables')),
   addTable: (body) => data(api.post('/owner/tables', body)),
+  setOccupied: (id, occupied) => data(api.patch(`/owner/tables/${id}/occupancy`, { occupied })),
   deleteTable: (id) => data(api.delete(`/owner/tables/${id}`)),
   reservations: (date) => data(api.get('/owner/reservations', { params: { date: date || undefined } })),
   setStatus: (id, status) => data(api.patch(`/owner/reservations/${id}`, { status })),

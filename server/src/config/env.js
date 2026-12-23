@@ -35,8 +35,15 @@ export const env = Object.freeze({
     apiKey: process.env.CLOUDINARY_API_KEY,
     apiSecret: process.env.CLOUDINARY_API_SECRET,
   },
+  redisUrl: process.env.REDIS_URL || '',
+  smtpFrom: process.env.SMTP_FROM || '',
   utcOffsetMinutes: Number(process.env.APP_UTC_OFFSET_MINUTES ?? 345),
 });
+
+const cloudValues = Object.values(env.cloudinary).filter(Boolean).length;
+if (cloudValues > 0 && cloudValues < 3) {
+  throw new Error('Set all three CLOUDINARY_* values, or leave all three empty');
+}
 
 if (isProd && !(env.smtp.user && env.smtp.pass)) {
   throw new Error('SMTP_USER and SMTP_PASS are required in production');

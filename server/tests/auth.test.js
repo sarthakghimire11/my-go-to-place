@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { agent, bearer, newCustomer, PASSWORD, request, setup, teardown, testOutbox, verifiedToken } from './helpers.js';
+import { agent, bearer, newCustomer, PASSWORD, passwordKey, request, setup, teardown, testOutbox, verifiedToken } from './helpers.js';
 
 before(setup);
 after(teardown);
 
-const login = (body) => request().post('/api/auth/login').send(body);
+const hashed = (body) => ({ ...body, password: passwordKey(String(body.email), body.password) });
+const login = (body) => request().post('/api/auth/login').send(hashed(body));
 
 test('customer registers, logs in and reads their own account', async () => {
   await newCustomer('asha@gmail.com');
@@ -14,17 +15,17 @@ test('customer registers, logs in and reads their own account', async () => {
   await request().get('/api/auth/me').set(bearer(res.body.accessToken)).expect(200);
 });
 
-test('non-gmail addresses and weak passwords are rejected', async () => {
+test('non-gmail addresses and plain text passwords are rejected', async () => {
   await request().post('/api/auth/otp/request').send({ email: 'x@yahoo.com', purpose: 'register' }).expect(400);
   const token = await verifiedToken('weak@gmail.com');
   await request().post('/api/auth/register/customer')
-    .send({ verificationToken: token, firstName: 'A', lastName: 'B', password: 'short', confirmPassword: 'short' })
+    .send({ verificationToken: token, firstName: 'A', lastName: 'B', password: PASSWORD })
     .expect(400);
 });
 
 test('a verification token cannot be used twice', async () => {
   const token = await verifiedToken('once@gmail.com');
-  const body = { verificationToken: token, firstName: 'A', lastName: 'B', password: PASSWORD, confirmPassword: PASSWORD };
+  const body = { verificationToken: token, firstName: 'A', lastName: 'B', password: passwordKey('once@gmail.com', PASSWORD) };
   await request().post('/api/auth/register/customer').send(body).expect(201);
   await request().post('/api/auth/register/customer').send(body).expect(400);
 });
@@ -61,7 +62,7 @@ test('account locks after repeated wrong passwords', async () => {
 test('refresh rotates the cookie and logout ends the session', async () => {
   await newCustomer('rot@gmail.com');
   const browser = agent();
-  const first = await browser.post('/api/auth/login').send({ email: 'rot@gmail.com', password: PASSWORD, role: 'customer' }).expect(200);
+  const first = await browser.post('/api/auth/login').send(hashed({ email: 'rot@gmail.com', password: PASSWORD, role: 'customer' })).expect(200);
   const cookie = first.headers['set-cookie'][0];
   assert.match(cookie, /HttpOnly/);
   assert.match(cookie, /SameSite=Strict/);
@@ -75,12 +76,12 @@ test('refresh rotates the cookie and logout ends the session', async () => {
 test('password reset works and ends old sessions', async () => {
   await newCustomer('reset@gmail.com');
   const browser = agent();
-  await browser.post('/api/auth/login').send({ email: 'reset@gmail.com', password: PASSWORD, role: 'customer' }).expect(200);
+  await browser.post('/api/auth/login').send(hashed({ email: 'reset@gmail.com', password: PASSWORD, role: 'customer' })).expect(200);
   await request().post('/api/auth/otp/request').send({ email: 'reset@gmail.com', purpose: 'reset' }).expect(200);
   const code = testOutbox.at(-1).text.match(/\d{6}/)[0];
   const { body } = await request().post('/api/auth/otp/verify').send({ email: 'reset@gmail.com', purpose: 'reset', code }).expect(200);
   await request().post('/api/auth/password/reset')
-    .send({ verificationToken: body.verificationToken, password: 'N3wPassword', confirmPassword: 'N3wPassword' })
+    .send({ verificationToken: body.verificationToken, password: passwordKey('reset@gmail.com', 'N3wPassword') })
     .expect(200);
   await browser.post('/api/auth/refresh').expect(401);
   await login({ email: 'reset@gmail.com', password: 'N3wPassword', role: 'customer' }).expect(200);

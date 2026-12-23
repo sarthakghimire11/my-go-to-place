@@ -84,7 +84,7 @@ test('simultaneous bookings of one table: only one wins', async () => {
     request().post('/api/reservations').set(as(who)).send(body)));
   assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
   const tables = await request().get(`/api/restaurants/${restaurantId}/tables?date=${body.date}&hour=18`).set(as(diner));
-  assert.equal(tables.body.items[0].isBooked, true);
+  assert.equal(tables.body.items[0].status, 'booked');
 });
 
 test('invalid bookings are rejected', async () => {

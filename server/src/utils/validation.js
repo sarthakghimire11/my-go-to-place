@@ -19,13 +19,11 @@ export const email = z.string().trim().toLowerCase().email('Enter a valid email'
 
 export const phone = z.string().trim().regex(/^\+?\d{7,15}$/, 'Enter a valid phone number (7-15 digits)');
 
-export const password = z.string()
-  .min(8, 'Password must be at least 8 characters')
-  .max(72, 'Password must be at most 72 characters')
-  .regex(/[a-z]/, 'Password needs a lowercase letter')
-  .regex(/[A-Z]/, 'Password needs an uppercase letter')
-  .regex(/\d/, 'Password needs a number')
-  .refine((v) => Buffer.byteLength(v) <= 72, 'Password is too long'); // bcrypt ignores bytes past 72
+/**
+ * The browser sends a PBKDF2 digest of the password, never the password itself.
+ * Strength rules are therefore enforced in the client before hashing.
+ */
+export const passwordKey = z.string().regex(/^[a-f0-9]{64}$/, 'Invalid password format, please refresh the page');
 
 /** multipart/form-data and query strings deliver booleans as strings. */
 export const boolish = z.preprocess((v) => (v === 'true' ? true : v === 'false' ? false : v), z.boolean());
